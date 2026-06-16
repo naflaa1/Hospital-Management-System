@@ -1,0 +1,75 @@
+{% extends "base_auth.html" %}
+{% block title %}Doctor Login — CareStratum{% endblock %}
+
+{% block content %}
+
+<div style="min-height:100vh;background:var(--cs-frost);display:grid;place-items:center;padding:30px;">
+
+  <div class="auth-card" style="max-width:420px;width:100%;">
+
+    <h2 style="text-align:center;">Doctor Sign In</h2>
+    <p class="sub" style="text-align:center;">Welcome back.</p>
+
+    {% if pending %}
+    <div class="banner amber">
+      <i class="bi bi-hourglass-split"></i> Your account is awaiting admin approval.
+    </div>
+    {% endif %}
+
+    {% if rejected %}
+    <div class="banner red">
+      <i class="bi bi-x-octagon-fill"></i> Account rejected. Please contact admin.
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div class="form-group form-floating">
+        <input class="form-control" name="username" placeholder=" " required>
+        <label>Username</label>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position:relative">
+          <input class="form-control" type="password" name="password" required>
+          <button type="button" onclick="togglePassword(this)"
+            style="position:absolute;right:10px;top:8px;background:none;border:none;color:#64748B">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="flex-between mb-3">
+        <label style="font-size:13px">
+          <input type="checkbox" name="remember"> Remember me
+        </label>
+        <a href="{% url 'password_reset_request' %}" style="font-size:13px">
+          Forgot password?
+        </a>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn-primary btn-block" type="submit">
+        <i class="bi bi-box-arrow-in-right"></i> Sign In
+      </button>
+
+    </form>
+
+    <div class="auth-bottom" style="text-align:center;">
+      New doctor? <a href="{% url 'doctor_register' %}">Apply to join</a>
+    </div>
+
+    <div class="auth-bottom" style="text-align:center; margin-top:6px;">
+      <a href="{% url 'home' %}">← Back to home</a>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

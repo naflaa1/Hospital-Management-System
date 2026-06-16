@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment — CareStratum{% endblock %}
+
+{% block head_extra %}
+<style>
+  .ba-wrap {
+    max-width: 800px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .appointment-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    border: 1px solid #eef2f7;
+  }
+
+  .appointment-header {
+    background-color: #0d2a57;
+    color: #ffffff;
+    padding: 1.5rem;
+    font-size: 1.4rem;
+    text-align: center;
+  }
+
+  .form-section {
+    padding: 2rem;
+  }
+
+
+  .form-label {
+    font-weight: 600;
+    color: #34495e;
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .form-control,
+  .form-select {
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    padding: 0.75rem;
+    transition: border-color 0.3s;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d2a57;
+    box-shadow: 0 0 0 3px rgba(13, 42, 87, 0.1);
+  }
+
+  .btn-book {
+    background-color: #0d2a57;
+    color: #ffffff;
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    width: 100%;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+  }
+
+  .btn-book:hover {
+    background-color: #1a3a6d;
+    color: #ffffff;
+  }
+
+  textarea {
+    resize: none !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ba-wrap">
+  <form method="post" class="appointment-card">
+    {% csrf_token %}
+    <div class="appointment-header">Book Your Appointment</div>
+
+    <div class="form-section">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" name="full_name" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" name="email" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" name="phone" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Age</label>
+          <input type="number" class="form-control" name="age">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Department</label>
+          <select class="form-select" name="department" required>
+            <option value="">Select Department</option>
+            {% for dept in all_departments %}
+            <option value="{{ dept.name }}" {% if dept.is_selected %}selected{% endif %}>
+              {{ dept.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Appointment Type</label>
+          <select class="form-select" name="appointment_type">
+            <option>Consultation</option>
+            <option>Follow-up</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Place</label>
+          <input type="text" class="form-control" name="place" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" name="date" id="datePicker" onchange="loadSlots()" required
+            min="{{ today_date }}">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Address</label>
+          <textarea class="form-control" name="address" rows="2" required></textarea>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Select Doctor</label>
+          <select class="form-select" name="doctor_id" id="doctorSelect" onchange="loadSlots()" required>
+            <option value="">Select a doctor</option>
+            {% for doc in all_doctors %}
+            <option value="{{ doc.DOCTOR_ID }}" {% if doc.is_selected %}selected{% endif %}>
+              {{ doc.doctor_name }} — {{ doc.specialization }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Select Time Slot</label>
+          <select class="form-select" name="schedule_id" id="slotSelect" required>
+            <option value="">Select a doctor first</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Chief Complaint <span class="text-muted fw-normal">(optional)</span></label>
+          <textarea class="form-control" name="chief_complaint" rows="2"
+            placeholder="Briefly describe your main symptom or reason for visit..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-book">Confirm Appointment</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById("datePicker").setAttribute('min', today);
+
+    // Auto-load slots if doctor is pre-selected (e.g. coming from Find Doctors page)
+    var preselectedDoctor = document.getElementById("doctorSelect").value;
+    if (preselectedDoctor) {
+      loadSlots();
+    }
+  });
+
+  function loadSlots() {
+    var doctorId = document.getElementById("doctorSelect").value;
+    var selectedDate = document.getElementById("datePicker").value;
+    var slotSelect = document.getElementById("slotSelect");
+
+    if (!doctorId) {
+      slotSelect.innerHTML = '<option value="">Select a doctor first</option>';
+      return;
+    }
+    if (!selectedDate) {
+      slotSelect.innerHTML = '<option value="">Select a date first</option>';
+      return;
+    }
+
+    slotSelect.innerHTML = '<option>Loading slots...</option>';
+
+    // ✅ FIXED: Use the correct URL pattern matching patients/urls.py
+    fetch(`/patient/doctor-slots/${doctorId}/?date=${selectedDate}`)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        slotSelect.innerHTML = '<option value="">Select a time slot</option>';
+
+        // ✅ FIXED: Defensive check — data.slots may be undefined if API returns an error object
+        var slots = data.slots || [];
+
+        if (slots.length > 0) {
+          slots.forEach(slot => {
+            var option = document.createElement("option");
+            option.value = slot.id;
+            // Slots already arrive in 12-hour AM/PM format from the view
+            option.textContent = slot.start + " – " + slot.end;
+            slotSelect.appendChild(option);
+          });
+        } else {
+          var msg = data.message || 'No available slots for this date.';
+          slotSelect.innerHTML = `<option value="">${msg}</option>`;
+        }
+      })
+      .catch(error => {
+        console.error('[CareStratum] Slot fetch error:', error);
+        slotSelect.innerHTML = '<option value="">Error loading slots — please try again.</option>';
+      });
+  }
+</script>
+
+{% endblock %}

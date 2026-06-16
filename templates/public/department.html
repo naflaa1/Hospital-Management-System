@@ -1,0 +1,358 @@
+{% extends "base_auth.html" %}
+{% load static %}
+{% block title %}Departments — CareStratum{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    body {
+        background-color: #ffffff;
+        color: #111827;
+    }
+
+    /* ── NAV ── */
+    .public-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2.5rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(11, 31, 58, .85);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .public-nav .brand {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .public-nav .links a {
+        color: rgba(255, 255, 255, .72);
+        text-decoration: none;
+        font-size: .95rem;
+    }
+
+    .public-nav .links a:hover,
+    .public-nav .links a.active {
+        color: #5EEAD4;
+    }
+
+    /* ── HERO ── */
+    .dept-hero {
+        padding: 6rem 2.5rem 4rem;
+        text-align: center;
+        background: #ffffff;
+    }
+
+    .dept-hero h1 {
+        font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+        font-weight: 900;
+        color: #111827;
+        margin-bottom: .75rem;
+    }
+
+    .dept-hero p {
+        color: #4b5563;
+        max-width: 520px;
+        margin: 0 auto;
+        font-size: 1.1rem;
+        line-height: 1.7;
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+        max-width: 480px;
+        margin: 2rem auto 0;
+        position: relative;
+
+    }
+
+    .search-wrap input {
+        width: 100%;
+        padding: 0.95rem 1.2rem 0.95rem 3rem;
+        border-radius: 40px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        font-size: 1.05rem;
+    }
+
+    .search-wrap .bi-search {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+    }
+
+    /* ── GRID ── */
+    .dept-section {
+        padding: 3.5rem 2.5rem 5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .dept-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.4rem;
+    }
+
+    /* ── CARD (NO HOVER EFFECT) ── */
+    .dept-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 2rem 1.6rem;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .dept-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .icon-wrap {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: rgba(0, 121, 107, .12);
+        display: grid;
+        place-items: center;
+        margin-bottom: 1.2rem;
+    }
+
+    .icon-wrap i {
+        font-size: 1.55rem;
+        color: #00796B;
+    }
+
+    .dept-card h4 {
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: .5rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    .dept-card p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        line-height: 1.7;
+
+        /* ── VIEW DOCTORS ALWAYS VISIBLE ── */
+        .view-doctors {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+
+        }
+
+        /* ── EMPTY ── */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #6b7280;
+            display: none;
+            font-size: 1rem;
+        }
+
+        /* ── FOOTER ── */
+        .public-footer {
+            background: #0B1F3A;
+            padding: 3rem 2.5rem 1.5rem;
+            color: #fff;
+        }
+
+        .foot-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 2rem;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .public-footer a {
+            color: rgba(255, 255, 255, .65);
+            text-decoration: none;
+        }
+
+        .public-footer a:hover {
+            color: #5EEAD4;
+        }
+
+        .copy {
+            text-align: center;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            padding-top: 1rem;
+            color: rgba(255, 255, 255, .5);
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── Navigation ── -->
+<nav class="public-nav">
+    <a href="{% url 'home' %}" class="brand">
+        <div
+            style="width:36px;height:36px;background:#00796B;border-radius:10px;display:grid;place-items:center;color:white;font-weight:800">
+            CS</div>
+        CareStratum
+    </a>
+    <div class="links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'departments_page' %}" class="active">Departments</a>
+        <a href="{% url 'home' %}#doctors">Doctors</a>
+
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'patient_login' %}" class="btn btn-light btn-sm">Patient Login</a>
+        <a href="{% url 'doctor_login' %}" class="btn btn-primary btn-sm">Doctor Login</a>
+    </div>
+</nav>
+
+<!-- ── Hero banner ── -->
+<div class="dept-hero" data-aos="fade-down">
+    <span class="badge-tag"
+        style="background:rgba(0,121,107,0.1);color:#0c1211;border:1px solid rgba(0,121,107,0.35);margin-bottom:1rem;display:inline-block">
+        SPECIALIZED CARE
+    </span>
+    <h1> Departments</h1>
+    <p>Explore our specialties, powered by a dedicated team of verified experts.</p>
+
+    <div class="search-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="deptSearch" placeholder="Search departments…" autocomplete="off">
+    </div>
+</div>
+
+<!-- ── Department cards ── -->
+<div class="dept-section">
+
+    <div class="dept-grid" id="deptGrid">
+        {% for dept in departments %}
+        <a href="{% url 'department_doctors' dept.name %}" class="dept-card" data-aos="fade-up"
+            data-aos-delay="{{ forloop.counter0|add:0 }}0" data-name="{{ dept.name|lower }}">
+            <div class="icon-wrap">
+                <i class="bi {{ dept.icon|default:'bi-hospital' }}"></i>
+            </div>
+            <h4>{{ dept.name }}</h4>
+            <p>{{ dept.description }}</p>
+            <span class="view-doctors"><i class="bi bi-arrow-right-circle"></i> View Doctors</span>
+        </a>
+        {% empty %}
+        <!-- Fallback static cards when no departments exist in DB -->
+        <div class="dept-card" data-name="cardiology">
+            <div class="icon-wrap"><i class="bi bi-heart-pulse"></i></div>
+            <h4>Cardiology</h4>
+            <p>Heart &amp; circulatory care by board-certified cardiologists.</p>
+        </div>
+        <div class="dept-card" data-name="pediatrics">
+            <div class="icon-wrap"><i class="bi bi-emoji-smile"></i></div>
+            <h4>Pediatrics</h4>
+            <p>Comprehensive children's health &amp; wellness care.</p>
+        </div>
+        <div class="dept-card" data-name="neurology">
+            <div class="icon-wrap"><i class="bi bi-cpu"></i></div>
+            <h4>Neurology</h4>
+            <p>Brain, spine &amp; nervous system diagnostics and treatment.</p>
+        </div>
+        <div class="dept-card" data-name="orthopedics">
+            <div class="icon-wrap"><i class="bi bi-bandaid"></i></div>
+            <h4>Orthopedics</h4>
+            <p>Bone, joint &amp; muscle care including surgical and rehab services.</p>
+        </div>
+        <div class="dept-card" data-name="radiology">
+            <div class="icon-wrap"><i class="bi bi-camera"></i></div>
+            <h4>Radiology</h4>
+            <p>Advanced diagnostic imaging: X-Ray, MRI, CT and ultrasound.</p>
+        </div>
+        <div class="dept-card" data-name="dermatology">
+            <div class="icon-wrap"><i class="bi bi-droplet"></i></div>
+            <h4>Dermatology</h4>
+            <p>Skin, hair &amp; nail conditions treated by expert dermatologists.</p>
+        </div>
+        <div class="dept-card" data-name="ent">
+            <div class="icon-wrap"><i class="bi bi-ear"></i></div>
+            <h4>ENT</h4>
+            <p>Ear, nose &amp; throat care including allergy and hearing clinics.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+
+</div>
+
+<!-- ── Footer ── -->
+<footer class="public-footer">
+    <div class="foot-grid">
+        <div>
+            <h5>CareStratum</h5>
+            <p style="opacity:.7">Advanced Care, Digitized.<br>A unified hospital management platform.</p>
+        </div>
+        <div>
+            <h5>Platform</h5>
+            <a href="{% url 'patient_register' %}">Patient Portal</a>
+            <a href="{% url 'doctor_register' %}">Doctor Portal</a>
+            <a href="{% url 'admin_login' %}">Admin Login</a>
+        </div>
+        <div>
+            <h5>Quick Links</h5>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'departments_page' %}">Departments</a>
+            <a href="{% url 'doctor_list' %}">Doctors</a>
+        </div>
+    </div>
+    <div class="copy">CareStratum &copy; 2025</div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 600, once: true, offset: 40 });
+
+    // Live search filter
+    const searchInput = document.getElementById('deptSearch');
+    const cards = document.querySelectorAll('#deptGrid .dept-card');
+    const countEl = document.getElementById('deptCount');
+    const emptyState = document.getElementById('emptyState');
+    const emptyTerm = document.getElementById('emptyTerm');
+    const total = cards.length;
+
+    searchInput.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach(card => {
+            const name = (card.dataset.name || card.querySelector('h4').textContent).toLowerCase();
+            const desc = card.querySelector('p') ? card.querySelector('p').textContent.toLowerCase() : '';
+            const match = !q || name.includes(q) || desc.includes(q);
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        countEl.innerHTML = q
+            ? `Showing <strong>${visible}</strong> of ${total} department${total !== 1 ? 's' : ''}`
+            : `Showing <strong>${total}</strong> department${total !== 1 ? 's' : ''}`;
+
+        emptyState.style.display = visible === 0 ? 'block' : 'none';
+        emptyTerm.textContent = this.value.trim();
+    });
+</script>
+{% endblock %}

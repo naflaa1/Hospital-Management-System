@@ -1,0 +1,551 @@
+{% extends "base_auth.html" %}
+{% load static %}
+{% block title %}{{ dept_name }} Doctors — CareStratum{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<style>
+  body {
+    background: #ffffff;
+    color: #1f2937;
+  }
+
+  /* ── Nav ── */
+  .public-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11, 31, 58, .85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+  }
+
+  .public-nav .brand {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .public-nav .links a {
+    color: rgba(255, 255, 255, .72);
+    text-decoration: none;
+    font-size: .95rem;
+  }
+
+  .public-nav .links a {
+    color: rgba(255, 255, 255, .72);
+    text-decoration: none;
+    font-size: .95rem;
+  }
+
+  .public-nav .links a:hover,
+  .public-nav .links a.active {
+    color: #5EEAD4;
+  }
+
+
+  /* ── Hero ── */
+  .dept-hero {
+    padding: 5rem 2.5rem 3.5rem;
+    text-align: center;
+    background: linear-gradient(180deg,
+        rgba(0, 121, 107, .08) 0%,
+        rgba(0, 121, 107, .02) 100%);
+  }
+
+  .dept-icon-hero {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: rgba(0, 121, 107, .25);
+    border: 1px solid rgba(0, 121, 107, .4);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1.2rem;
+  }
+
+  .dept-icon-hero i {
+    font-size: 2rem;
+    color: #111827;
+  }
+
+  .dept-hero h1 {
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    font-weight: 900;
+    color: #111827;
+    ;
+    margin-bottom: .5rem;
+  }
+
+  .dept-hero .meta {
+    color: #6b7280;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .dept-hero .desc {
+    color: #4b5563;
+    max-width: 560px;
+    margin: 0 auto;
+    font-size: .98rem;
+    line-height: 1.7;
+  }
+
+  /* ── Stats pill row ── */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.8rem;
+  }
+
+  .stat-pill {
+    padding: .45rem 1.2rem;
+    border-radius: 30px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    font-size: .85rem;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .stat-pill i {
+    color: #111827;
+  }
+
+  /* ── Doctor grid ── */
+  .doctors-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 2.5rem 5rem;
+  }
+
+  .doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .doctor-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 1.8rem;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+  }
+
+  .doctor-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 121, 107, .5);
+    box-shadow: 0 14px 40px rgba(0, 121, 107, .15);
+  }
+
+  /* avatar */
+  .doc-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00796B, #0B1F3A);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    border: 2px solid rgba(0, 121, 107, .4);
+  }
+
+  .doc-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .doc-header-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .doc-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 .2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .doc-spec {
+    font-size: .82rem;
+    color: #111827;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .doc-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 0;
+  }
+
+  .doc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+  }
+
+  .doc-meta-row {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .85rem;
+    color: #6b7280;
+  }
+
+  .doc-meta-row i {
+    color: rgba(234, 94, 94, 0.7);
+    font-size: .9rem;
+    width: 16px;
+    flex-shrink: 0;
+  }
+
+  /* rating stars */
+  .stars {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+  }
+
+  .stars i {
+    color: #F59E0B;
+    font-size: .8rem;
+  }
+
+  .stars span {
+    color: rgba(255, 255, 255, .5);
+    font-size: .8rem;
+    margin-left: .2rem;
+  }
+
+  .doc-fee {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: rgba(0, 121, 107, .15);
+    border: 1px solid rgba(0, 121, 107, .3);
+    border-radius: 8px;
+    padding: .3rem .75rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #111827;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .book-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .65rem 1rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00796B, #009688);
+    color: #fff;
+    font-weight: 700;
+    font-size: .88rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    margin-top: .5rem;
+  }
+
+  .book-btn:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+    color: #fff;
+  }
+
+  /* ── Empty state ── */
+  .empty-doctors {
+    text-align: center;
+    padding: 5rem 1rem;
+    color: #6b7280;
+    grid-column: 1/-1;
+  }
+
+  .empty-doctors .empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, .08);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.2rem;
+  }
+
+  .empty-doctors h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: .5rem;
+  }
+
+  .empty-doctors p {
+    font-size: .92rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── Footer ── */
+  .public-footer {
+    background: rgba(255, 255, 255, .03);
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    padding: 3rem 2.5rem 1.5rem;
+  }
+
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto 2rem;
+  }
+
+  .foot-grid h5 {
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: .75rem;
+  }
+
+  .foot-grid a {
+    display: block;
+    color: rgba(255, 255, 255, .55);
+    text-decoration: none;
+    font-size: .9rem;
+    margin-bottom: .4rem;
+    transition: color .2s;
+  }
+
+  .foot-grid a:hover {
+    color: #5EEAD4;
+  }
+
+  .copy {
+    text-align: center;
+    color: rgba(255, 255, 255, .3);
+    font-size: .82rem;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+    padding-top: 1.2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .public-nav {
+      padding: .9rem 1.2rem;
+    }
+
+    .public-nav .links {
+      display: none;
+    }
+
+    .dept-hero {
+      padding: 4rem 1.2rem 2.5rem;
+    }
+
+    .doctors-section {
+      padding: 2rem 1.2rem 4rem;
+    }
+
+    .foot-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .breadcrumb-bar {
+      padding: .6rem 1.2rem;
+    }
+  }
+
+  /* ── FOOTER ── */
+  .public-footer {
+    background: #0B1F3A;
+    padding: 3rem 2.5rem 1.5rem;
+    color: #fff;
+  }
+
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .public-footer a {
+    color: rgba(255, 255, 255, .65);
+    text-decoration: none;
+  }
+
+  .public-footer a:hover {
+    color: #5EEAD4;
+  }
+
+  .copy {
+    text-align: center;
+    margin-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    padding-top: 1rem;
+    color: rgba(255, 255, 255, .5);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Navigation ── -->
+<nav class="public-nav">
+  <a href="{% url 'home' %}" class="brand">
+    <div
+      style="width:36px;height:36px;background:#00796B;border-radius:10px;display:grid;place-items:center;color:white;font-weight:800">
+      CS</div>
+    CareStratum
+  </a>
+  <div class="links">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'departments_page' %}" class="active">Departments</a>
+    <a href="{% url 'home' %}#doctors">Doctors</a>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'patient_login' %}" class="btn btn-light btn-sm">Patient Login</a>
+    <a href="{% url 'doctor_login' %}" class="btn btn-primary btn-sm">Doctor Login</a>
+  </div>
+</nav>
+
+
+
+<!-- ── Hero ── -->
+<div class="dept-hero" data-aos="fade-down">
+  <div class="dept-icon-hero">
+    <i class="bi {{ dept.icon|default:'bi-hospital' }}"></i>
+  </div>
+  <h1>{{ dept_name }} Department</h1>
+  <p class="meta">Specialists at CareStratum</p>
+  {% if dept.description %}
+  <p class="desc">{{ dept.description }}</p>
+  {% endif %}
+
+  <div class="stats-row">
+    <div class="stat-pill">
+      <i class="bi bi-people-fill"></i>
+      <strong>{{ doctor_count }}</strong>&nbsp;Approved Doctor{{ doctor_count|pluralize }}
+    </div>
+    {% if doctor_count > 0 %}
+    <div class="stat-pill">
+      <i class="bi bi-patch-check-fill"></i>
+      All Verified
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="doctors-section">
+  <div class="doctors-grid"> {% for doctor in doctors %}
+    <div class="doctor-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+
+      <div class="doc-header" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+        <div class="doc-avatar"
+          style="width: 60px; height: 60px; background: #00796B; color: white; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: bold; font-size: 1.2rem;">
+          {{ doctor.doctor_name|first|upper }}
+        </div>
+        <div class="doc-header-info">
+          <h4 style="margin: 0;">Dr. {{ doctor.doctor_name }}</h4>
+        </div>
+      </div>
+
+      <div class="doc-stats" style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem; color: #111827;">
+        {% if doctor.experience %}
+        <span><i class="bi bi-mortarboard"></i> {{ doctor.experience }} yrs</span>
+        {% endif %}
+        <span><i class="bi bi-star-fill" style="color: #fbbf24;"></i> {{ doctor.rating|floatformat:1 }}</span>
+      </div>
+
+      {% if doctor.bio %}
+      <p class="doc-bio" style="font-size: 0.9rem; color: #444; margin-bottom: 1.5rem;">
+        {{ doctor.bio|truncatechars:100 }}
+      </p>
+      {% endif %}
+
+
+      <div class="doc-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="doc-fee" style="font-weight: 600; color: #1e293b;">
+          ₹{{ doctor.consultation_fee }} <span style="font-weight: normal; color: #111827;">/ visit</span>
+        </div>
+        <a href="{% url 'patient_book_appointment' %}?doctor={{ doctor.DOCTOR_ID }}" class="book-btn">Book Now</a>
+      </div>
+    </div>
+    {% empty %}
+    <!-- Empty state -->
+    <div class="empty-doctors">
+      <div class="empty-icon"><i class="bi bi-person-x"></i></div>
+      <h3>No Doctors Found</h3>
+      <p>There are currently no approved doctors in the <strong>{{ dept_name }}</strong> department.<br>
+        Please check back soon or explore other departments.</p>
+      <a href="{% url 'departments_page' %}" class="btn btn-outline-light btn-sm me-2">
+        <i class="bi bi-arrow-left"></i> All Departments
+      </a>
+      <a href="{% url 'doctor_register' %}" class="btn btn-sm" style="background:#00796B;color:#fff">
+        <i class="bi bi-clipboard-plus"></i> Join as Doctor
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="public-footer">
+  <div class="foot-grid">
+    <div>
+      <h5>CareStratum</h5>
+      <p style="opacity:.7">Advanced Care, Digitized.<br>A unified hospital management platform.</p>
+    </div>
+    <div>
+      <h5>Platform</h5>
+      <a href="{% url 'patient_register' %}">Patient Portal</a>
+      <a href="{% url 'doctor_register' %}">Doctor Portal</a>
+      <a href="{% url 'admin_login' %}">Admin Login</a>
+    </div>
+    <div>
+      <h5>Quick Links</h5>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'departments_page' %}">Departments</a>
+    </div>
+  </div>
+  <div class="copy">CareStratum &copy; 2025</div>
+</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 600, once: true, offset: 40 });
+</script>
+{% endblock %}

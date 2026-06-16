@@ -1,0 +1,1 @@
+# appointments management commands package
